@@ -7,20 +7,21 @@ from sqlalchemy.orm import Session
 
 from app.core import security
 from app.core.config import settings
-from app.crud import user as crud_user
 from app.db.session import get_db
+from app.services.user_service import UserService
 
 router = APIRouter()
 
 #로그인 토큰 발급 엔드포인트
-@router.route("/login/access-token")
+@router.post("/login/access-token")
 def login_access_token(
     db: Session = Depends(get_db),
     form_data: OAuth2PasswordRequestForm = Depends()
 ) -> Any:
     
     # 1) 이메일로 유저 찾기
-    user = crud_user.get_user_by_email(db, email=form_data.username)
+    user_service = UserService(db)
+    user = user_service.get_user_by_email(email=form_data.username)
 
     # 2) 유저가 없거나 비밀번호가 틀리면 에러 발생 (401)
     if not user or not security.verify_password(form_data.password, user.hashed_password) :

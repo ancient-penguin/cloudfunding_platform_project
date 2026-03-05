@@ -1,28 +1,34 @@
 from sqlalchemy.orm import Session
 from app.models.user import User
-from app.schemas.user import UserCreate
-from app.core.security import get_password_hash
 
-def create_user(db: Session, user: UserCreate):
-    # 1. 비밀번호 암호화
-    hashed_password = get_password_hash(user.password)
-    
-    # 2. DB 모델 객체 생성
+
+def create_user(
+    db: Session,
+    *,
+    email: str,
+    hashed_password: str,
+    full_name: str | None = None,
+    role: str | None = None,
+) -> User:
+    """
+    이미 해시된 비밀번호를 포함한 유저 레코드를 생성한다.
+
+    비밀번호 해시 및 회원가입 정책은 상위 레이어(서비스/라우터)에서 처리한다.
+    """
     db_user = User(
-        email=user.email,
+        email=email,
         hashed_password=hashed_password,
-        full_name=user.full_name,
-        role=user.role
+        full_name=full_name,
+        role=role,
     )
-    
-    # 3. DB에 추가하고 커밋(저장)
     db.add(db_user)
     db.commit()
-    
-    # 4. 방금 저장된 정보를 다시 새로고침해서 가져옴 (ID 등이 생성되었으므로)
     db.refresh(db_user)
     return db_user
 
-def get_user_by_email(db: Session, email: str):
-    # 이메일로 이미 가입된 회원이 있는지 찾을 때 씁니다.
+
+def get_user_by_email(db: Session, email: str) -> User | None:
+    """
+    이메일로 유저를 단순 조회한다.
+    """
     return db.query(User).filter(User.email == email).first()

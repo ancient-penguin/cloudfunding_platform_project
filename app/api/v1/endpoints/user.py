@@ -1,14 +1,17 @@
-from fastapi import APIRouter, Depends, HTTPException
+from typing import List
+
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from app.crud import user as crud_user
-from app.crud import project as crud_project
-from app.crud import funding as crud_funding
-from app.schemas.user import UserCreate, UserResponse
-from app.schemas.project import ProjectResponse
-from app.schemas.funding import FundingResponse
-from app.models import User
-from app.db.session import get_db
+
 from app.api.deps import get_current_user
+from app.db.session import get_db
+from app.models import User
+from app.schemas.funding import FundingResponse
+from app.schemas.project import ProjectResponse
+from app.schemas.user import UserCreate, UserResponse
+from app.services.funding_service import FundingService
+from app.services.project_service import ProjectService
+from app.services.user_service import UserService
 
 router = APIRouter()
 
@@ -16,14 +19,8 @@ router = APIRouter()
 #status_code = 201 : 생성완료
 @router.post("/", response_model=UserResponse, status_code=201)
 def create_user(user: UserCreate, db: Session = Depends(get_db)):
-
-    #이메일 중복 검사
-    db_user = crud_user.get_user_by_email(db, email=user.email)
-    if db_user:
-        raise HTTPException(status_code=400, detail="이미 등록된 이메일입니다.")
-
-    #유저 생성
-    return crud_user.create_user(db=db, user=user)
+    service = UserService(db)
+    return service.create_user(user_in=user)
 
 #내 정보 조회
 @router.get("/me", response_model=UserResponse)
@@ -43,8 +40,8 @@ def read_my_projects(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ) :
-    projects = crud_project.get_projects_by_user(db, user_id=current_user.id)
-    return projects
+    service = ProjectService(db)
+    return service.get_projects_by_user(user_id=current_user.id)
 
 #내가 후원한 내역 조회
 @router.get("/me/fundings", response_model=List[FundingResponse])
@@ -52,5 +49,5 @@ def read_my_fundings(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    fundings = crud_funding.get_fundings_by_user(db, user_id=current_user.id)
-    return fundings
+    service = FundingService(db)
+    return service.list_user_fundings(user_id=current_user.id)

@@ -10,7 +10,8 @@ class Reward(Base):
     # FK: 어느 프로젝트의 리워드인가?
     project_id = Column(Integer, ForeignKey("projects.id"))
     
-    title = Column(String, nullable=False) 
+    title = Column(String, nullable=False)
+    description = Column(String, nullable=True)
     price = Column(Integer, nullable=False) 
     
     stock = Column(Integer, nullable=False) 

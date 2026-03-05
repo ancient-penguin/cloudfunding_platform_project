@@ -7,7 +7,7 @@ from app.db.session import get_db
 from app.api.deps import get_current_user
 from app.models.user import User
 from app.schemas.funding import FundingCreate, FundingResponse
-from app.crud import funding as crud_funding
+from app.services.funding_service import FundingService
 
 router = APIRouter()
 
@@ -22,7 +22,8 @@ def create_funding(
     - 리워드 재고가 차감됩니다.
     - 프로젝트 모금액이 증가합니다.
     """
-    return crud_funding.create_funding(db=db, funding_in=funding_in, user_id=current_user.id)
+    service = FundingService(db)
+    return service.create_funding(funding_in=funding_in, user_id=current_user.id)
 
 @router.post("/{funding_id}/cancel", response_model=FundingResponse)
 def cancel_funding(
@@ -35,4 +36,5 @@ def cancel_funding(
     - 프로젝트 마감일 이전일 때만 가능합니다.
     - 데이터는 삭제되지 않고 상태가 'cancelled'로 변경됩니다.
     """
-    return crud_funding.cancel_funding(db=db, funding_id=funding_id, user_id=current_user.id)
+    service = FundingService(db)
+    return service.cancel_funding(funding_id=funding_id, user_id=current_user.id)

@@ -8,3 +8,6 @@ python-dotenv
 passlib[bcrypt]
 python-jose[cryptography]
 python-multipart
+pytest>=7.0.0
+pytest-cov
+httpx

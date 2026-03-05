@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.db.session import get_db
 from app.models.user import User
-from app.crud.user import get_user_by_email
+from app.services.user_service import UserService
 
 #1. 토큰을 어디서 가져올지 설정함(로그인 url 설정)
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login/access-token")
@@ -40,7 +40,8 @@ def get_current_user(
         raise credentials_exception
     
     #해독한 이메일을 바탕으로 유저가 존재하는지 확인
-    user = get_user_by_email(db, email=email)
+    user_service = UserService(db)
+    user = user_service.get_user_by_email(email=email)
     if user is None:
         raise credentials_exception
 
